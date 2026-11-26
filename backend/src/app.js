@@ -14,6 +14,14 @@ const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
+// Normalize redundant slashes (e.g. //api -> /api) to prevent preflight redirects
+app.use((req, res, next) => {
+  if (req.url) {
+    req.url = req.url.replace(/\/+/g, '/');
+  }
+  next();
+});
+
 // Security Headers
 app.use(
   helmet({
@@ -22,14 +30,14 @@ app.use(
 );
 
 // CORS configuration - Allow all web origins (essential for Vercel preview & production domains)
-app.use(
-  cors({
-    origin: true,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
+const corsOptions = {
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
+};
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 // Database auto-connection middleware for serverless (Vercel)
 const connectDB = require('./config/db');
