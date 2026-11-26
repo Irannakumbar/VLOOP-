@@ -7,17 +7,26 @@ try {
   dns.setServers(['8.8.8.8', '8.8.4.4']);
 } catch (e) {}
 
+let cachedPromise = null;
+
 const connectDB = async () => {
-  try {
-    const conn = await mongoose.connect(MONGO_URI, {
-      autoIndex: true, // Build compound unique indexes
-    });
-    console.log(`[MongoDB] Database connected successfully: ${conn.connection.host}/${conn.connection.name}`);
-    return conn;
-  } catch (error) {
-    console.error(`[MongoDB] Connection error: ${error.message}`);
-    process.exit(1);
+  if (mongoose.connection && mongoose.connection.readyState >= 1) {
+    return mongoose.connection;
   }
+  if (!cachedPromise) {
+    cachedPromise = mongoose.connect(MONGO_URI, {
+      autoIndex: true,
+      serverSelectionTimeoutMS: 8000,
+    }).then((conn) => {
+      console.log(`[MongoDB] Database connected successfully: ${conn.connection.host}/${conn.connection.name}`);
+      return conn;
+    }).catch((err) => {
+      cachedPromise = null;
+      console.error(`[MongoDB] Connection error: ${err.message}`);
+      throw err;
+    });
+  }
+  return cachedPromise;
 };
 
 module.exports = connectDB;

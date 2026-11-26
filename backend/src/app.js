@@ -21,27 +21,30 @@ app.use(
   })
 );
 
-// CORS configuration
-const allowedOrigins = [
-  FRONTEND_URL,
-  'http://localhost:5173',
-  'http://127.0.0.1:5173',
-];
-
+// CORS configuration - Allow all web origins (essential for Vercel preview & production domains)
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, Postman)
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(null, true); // Permissive in local development
-    },
+    origin: true,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
   })
 );
+
+// Database auto-connection middleware for serverless (Vercel)
+const connectDB = require('./config/db');
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: 'Database connection failed. Please check MongoDB Atlas connection.',
+      error: err.message,
+    });
+  }
+});
 
 // Payload size limiting & JSON parser
 app.use(express.json({ limit: '2mb' }));
