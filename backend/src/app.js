@@ -55,6 +55,20 @@ if (NODE_ENV === 'development') {
 // Global general rate limiter
 app.use('/api', generalLimiter);
 
+// Root Welcome Endpoint
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    message: 'VELOOP Rewards Giveaway API is running live!',
+    version: '1.0.0',
+    endpoints: {
+      health: '/api/health',
+      giveaways: '/api/giveaways',
+      statistics: '/api/giveaways/statistics',
+    },
+  });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({
