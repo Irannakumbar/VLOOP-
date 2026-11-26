@@ -1,5 +1,11 @@
 const mongoose = require('mongoose');
+const dns = require('dns');
 const { MONGO_URI } = require('./env');
+
+// Fix for Windows querySrv DNS resolution on local networks
+try {
+  dns.setServers(['8.8.8.8', '8.8.4.4']);
+} catch (e) {}
 
 const connectDB = async () => {
   try {
