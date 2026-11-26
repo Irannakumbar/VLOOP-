@@ -1,7 +1,12 @@
 import axios from 'axios';
 
+const rawBaseURL = import.meta.env.VITE_API_URL;
+const baseURL = rawBaseURL
+  ? (rawBaseURL.endsWith('/api') ? rawBaseURL : `${rawBaseURL}/api`)
+  : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
   },
