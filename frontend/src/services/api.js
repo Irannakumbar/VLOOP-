@@ -1,9 +1,21 @@
 import axios from 'axios';
 
-const rawBaseURL = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
-const baseURL = rawBaseURL
-  ? (rawBaseURL.endsWith('/api') ? rawBaseURL : `${rawBaseURL}/api`)
-  : '/api';
+const getBaseURL = () => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  // If explicitly set and not pointing to old broken vercel backend
+  if (envUrl && !envUrl.includes('vloop-q6pu2tq31') && !envUrl.includes('vloop-pi')) {
+    const trimmed = envUrl.trim().replace(/\/+$/, '');
+    return trimmed.endsWith('/api') ? trimmed : `${trimmed}/api`;
+  }
+  // Local development proxy
+  if (import.meta.env.DEV) {
+    return '/api';
+  }
+  // Live Render backend (Authoritative Production API)
+  return 'https://veloop-rewards-api-ugir.onrender.com/api';
+};
+
+const baseURL = getBaseURL();
 
 const api = axios.create({
   baseURL,
